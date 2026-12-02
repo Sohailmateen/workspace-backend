@@ -1,10 +1,16 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, status
 from workspace_backend.api.v1.endpoints import users, products, projects
 
 app = FastAPI(
     title="WorkSpace API",
     version="1.0.0"
 )
+
+@app.get("/", status_code=status.HTTP_200_OK)
+def home():
+    return {
+        "message" : "home page"
+    }
 
 app.include_router(
     users.router,
