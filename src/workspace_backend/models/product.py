@@ -32,3 +32,8 @@ class Product(Base):
         Integer,
         nullable=False
     )
+    
+    description: Mapped[str | None] = mapped_column(
+        String(500),
+        nullable=True
+    )
