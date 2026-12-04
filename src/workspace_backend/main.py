@@ -28,16 +28,14 @@ def home():
     }
 
 app.include_router(
-    users.router,
-    prefix="/api/v1/users",
-    tags=["users"]
+    users.router, 
+    prefix="/api/v1"
 )
 
 
 app.include_router(
     products.router,
-    prefix="/api/v1/products",
-    tags=["products"]
+    prefix="/api/v1"
 )
 
 app.include_router(

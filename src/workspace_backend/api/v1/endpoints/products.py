@@ -12,7 +12,7 @@ from workspace_backend.schemas.product import(
 )
 from workspace_backend.services import product_service
 
-router = APIRouter()
+router = APIRouter(prefix="/products",tags=["products"])
 
 @router.post(
     "/",
