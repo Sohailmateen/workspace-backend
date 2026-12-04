@@ -1,20 +1,8 @@
-from pathlib import Path
-from collections.abc import Generator
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker, Session
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from collections.abc import Generator
 
-BASE_DIR = Path(__file__).resolve().parents[3]
-
-class Settings(BaseSettings):
-    DATABASE_URL: str
-    
-    model_config = SettingsConfigDict(
-        env_file=BASE_DIR / ".env", 
-        extra="ignore"
-    )
-    
-settings = Settings()
+from workspace_backend.core.config import settings
 
 engine = create_engine(
     settings.DATABASE_URL,
