@@ -1,4 +1,9 @@
+from datetime import datetime, timedelta, timezone
+
+import jwt
 from pwdlib import PasswordHash
+
+from workspace_backend.core.config import settings
 
 password_hash = PasswordHash.recommended()
 
@@ -11,3 +16,19 @@ def verify_password(
     hashed_password: str,
 ) -> bool:
     return password_hash.verify(plain_password, hashed_password)
+
+def create_access_token(user_id: str) -> str:
+    expire = datetime.now(timezone.utc) + timedelta(
+        minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
+    )
+    
+    payload = {
+        "sub": user_id,
+        "exp": expire,
+    }
+    
+    return jwt.encode(
+        payload,
+        settings.SECRET_KEY,
+        algorithm=settings.ALGORITHM
+    )
