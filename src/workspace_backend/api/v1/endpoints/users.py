@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from typing import Annotated
 
 from workspace_backend.database.connection import get_db
-from workspace_backend.schemas.user import UserCreate, UserResponse
+from workspace_backend.schemas.user import UserCreate, UserResponse, RefreshRequest
 from workspace_backend.services import user_service
 from workspace_backend.schemas.user import Token
 from workspace_backend.api.dependencies import get_current_user
@@ -35,25 +35,19 @@ def register_user(
 @router.post("/login", response_model=Token)
 def login(
     form_data: OAuth2PasswordRequestForm = Depends(),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
 ):
     try:
-        token = user_service.login_user(
+        return user_service.login_user(
             db,
             form_data.username,
-            form_data.password
+            form_data.password,
         )
-        
-        return {
-            "access_token": token,
-            "token_type": "bearer"
-        }
-        
     except ValueError as exc:
         raise HTTPException(
             status_code=401,
             detail=str(exc),
-            headers={"WWW-Authenticate": "Bearer"}
+            headers={"WWW-Authenticate": "Bearer"},
         ) from exc
         
 @router.get("/me", response_model=UserResponse)
@@ -62,3 +56,26 @@ def read_current_user(
 ):
     return current_user
 
+@router.post("/refresh", response_model=Token)
+def refresh_token(
+    data: RefreshRequest,
+    db: Session = Depends(get_db)
+):
+    try:
+        return user_service.refresh_user_tokens(
+            db,
+            data.refresh_token
+        )
+        
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=401,
+            detail=str(exc)
+        ) from exc
+
+@router.post("/logout", status_code=204)
+def logout(
+    data: RefreshRequest,
+    db: Session = Depends(get_db)
+):
+    user_service.logout_user(db, data.refresh_token)

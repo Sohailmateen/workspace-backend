@@ -4,6 +4,9 @@ import jwt
 from pwdlib import PasswordHash
 from fastapi.security import OAuth2PasswordBearer
 
+import secrets
+import hashlib
+
 from workspace_backend.core.config import settings
 
 password_hash = PasswordHash.recommended()
@@ -37,3 +40,11 @@ def create_access_token(user_id: str) -> str:
 oauth2_scheme = OAuth2PasswordBearer(
     tokenUrl="/api/v1/users/login"
 )
+
+def create_refresh_token() -> str:
+    return secrets.token_urlsafe(48)
+
+def hash_refresh_token(token: str) -> str:
+    return hashlib.sha256(
+        token.encode("utf-8")
+    ).hexdigest()
