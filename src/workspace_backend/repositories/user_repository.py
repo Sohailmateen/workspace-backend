@@ -1,5 +1,6 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from uuid import UUID
 
 from workspace_backend.models.user import User
 
@@ -17,3 +18,6 @@ def create(db: Session, data: dict) -> User:
     db.refresh(user)
     
     return user
+
+def get_by_id(db: Session, user_id: UUID) -> User | None: 
+    return db.get(User, user_id)

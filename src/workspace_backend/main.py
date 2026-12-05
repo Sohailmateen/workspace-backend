@@ -1,5 +1,7 @@
-from fastapi import FastAPI, status
+from fastapi import FastAPI, status, Depends
+
 from workspace_backend.api.v1.endpoints import users, products, projects
+from workspace_backend.api.dependencies import get_current_user
 
 from workspace_backend.core.exceptions import ProductNotFoundError, InvalidProductUpdateError
 from workspace_backend.core.exception_handlers import (
@@ -35,11 +37,13 @@ app.include_router(
 
 app.include_router(
     products.router,
-    prefix="/api/v1"
+    prefix="/api/v1",
+    dependencies=[Depends(get_current_user)]
 )
 
 app.include_router(
     projects.router,
     prefix="/api/v1/projects",
-    tags=["projects"]
+    tags=["projects"],
+    dependencies=[Depends(get_current_user)]
 )

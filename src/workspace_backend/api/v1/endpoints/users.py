@@ -3,10 +3,14 @@ from fastapi.security import OAuth2PasswordRequestForm
 
 from sqlalchemy.orm import Session
 
+from typing import Annotated
+
 from workspace_backend.database.connection import get_db
 from workspace_backend.schemas.user import UserCreate, UserResponse
 from workspace_backend.services import user_service
 from workspace_backend.schemas.user import Token
+from workspace_backend.api.dependencies import get_current_user
+from workspace_backend.models.user import User
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -51,3 +55,10 @@ def login(
             detail=str(exc),
             headers={"WWW-Authenticate": "Bearer"}
         ) from exc
+        
+@router.get("/me", response_model=UserResponse)
+def read_current_user(
+    current_user: Annotated[User, Depends(get_current_user)]
+):
+    return current_user
+
