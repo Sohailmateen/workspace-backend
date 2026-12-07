@@ -1,9 +1,16 @@
 import uuid
+import enum
 
 from sqlalchemy import String, Boolean
+from sqlalchemy import Enum as SQLAlchemyEnum
 from sqlalchemy.orm import Mapped, mapped_column
 
 from workspace_backend.database.connection import Base
+
+class UserRole(str, enum.Enum):
+    ADMIN = "admin"
+    PROJECT_MANAGER = "project_manager"
+    MEMBER = "member"
 
 class User(Base):
     __tablename__ = "users"
@@ -29,4 +36,15 @@ class User(Base):
         Boolean,
         default=True,
         nullable=False
+    )
+    
+    role: Mapped[UserRole] = mapped_column(
+        SQLAlchemyEnum(
+            UserRole,
+            name="user_role",
+            values_callable=lambda obj: [e.value for e in obj],
+        ),
+        default=UserRole.MEMBER,
+        server_default=UserRole.MEMBER.value,
+        nullable=False,
     )

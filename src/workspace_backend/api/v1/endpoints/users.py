@@ -11,9 +11,27 @@ from workspace_backend.services import user_service
 from workspace_backend.schemas.user import Token
 from workspace_backend.api.dependencies import get_current_user
 from workspace_backend.models.user import User
+from workspace_backend.api.permissions import require_role
+from workspace_backend.models.user import UserRole
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
+@router.get(
+    "/",
+    response_model=list[UserResponse],
+)
+def get_all_users(
+    db: Session = Depends(get_db),
+    current_user: Annotated[
+        User,
+        Depends(require_role(
+            UserRole.ADMIN,
+            UserRole.PROJECT_MANAGER
+            )
+        )
+    ] = None,
+):
+    return db.query(User).all()
 
 @router.post(
     "/register",

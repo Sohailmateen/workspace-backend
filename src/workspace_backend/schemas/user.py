@@ -1,6 +1,7 @@
 from uuid import UUID
 
 from pydantic import BaseModel, EmailStr, Field, ConfigDict
+from workspace_backend.models.user import UserRole
 
 class UserCreate(BaseModel):
     email: EmailStr
@@ -10,7 +11,8 @@ class UserResponse(BaseModel):
     id: UUID
     email: EmailStr
     is_active: bool
-    
+    role: UserRole
+
     model_config = ConfigDict(from_attributes=True)
 
 class Token(BaseModel):
@@ -21,3 +23,4 @@ class Token(BaseModel):
     
 class RefreshRequest(BaseModel):
     refresh_token: str
+    
