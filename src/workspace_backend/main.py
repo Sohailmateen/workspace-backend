@@ -1,4 +1,5 @@
 from fastapi import FastAPI, status, Depends
+from fastapi.middleware.cors import CORSMiddleware
 
 from workspace_backend.api.v1.endpoints import users, products, projects
 from workspace_backend.api.dependencies import get_current_user
@@ -12,6 +13,14 @@ from workspace_backend.core.exception_handlers import (
 app = FastAPI(
     title="WorkSpace API",
     version="1.0.0"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 app.add_exception_handler(
