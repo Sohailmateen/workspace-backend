@@ -1,0 +1,31 @@
+from pydantic import BaseModel, Field, ConfigDict, StringConstraints
+from decimal import Decimal
+from uuid import UUID
+from typing import Annotated
+
+ProductName = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=3, max_length=100)
+]
+
+class ProductCreate(BaseModel):
+    name: ProductName
+    price: Decimal = Field(gt=0)
+    quantity: int = Field(ge=0)
+    description: str | None = Field(default=None, max_length=500)
+    
+
+class ProductUpdate(BaseModel):
+    name: ProductName | None = None
+    price: Decimal | None = Field(default=None, gt=0)
+    quantity: int | None = Field(default=None, ge=0)
+    description: str | None = Field(default=None, max_length=500)
+
+class ProductResponse(BaseModel):
+    id: UUID
+    name: str
+    price: Decimal
+    quantity: int
+    description: str | None = None
+    
+    model_config = ConfigDict(from_attributes=True)
