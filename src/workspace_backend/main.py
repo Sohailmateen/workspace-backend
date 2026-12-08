@@ -1,6 +1,9 @@
 from fastapi import FastAPI, status, Depends
 from fastapi.middleware.cors import CORSMiddleware
 
+import time
+from fastapi import Request
+
 from workspace_backend.api.v1.endpoints import users, products, projects
 from workspace_backend.api.dependencies import get_current_user
 
@@ -22,6 +25,18 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    duration = time.perf_counter() - start
+
+    print(
+        f"{request.method} {request.url.path} "
+        f"- {response.status_code} - {duration:.4f}s"
+    )
+    return response
 
 app.add_exception_handler(
     ProductNotFoundError, 
