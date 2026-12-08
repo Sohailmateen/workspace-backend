@@ -14,5 +14,6 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
+    IMAGEKIT_PRIVATE_KEY: str
     
 settings = Settings()

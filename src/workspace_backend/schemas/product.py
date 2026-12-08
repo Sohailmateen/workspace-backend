@@ -27,5 +27,6 @@ class ProductResponse(BaseModel):
     price: Decimal
     quantity: int
     description: str | None = None
+    image_url: str | None = None
     
     model_config = ConfigDict(from_attributes=True)

@@ -11,8 +11,17 @@ from workspace_backend.core.exceptions import (
 )
 
 
-def create_product(db: Session, data: ProductCreate) -> Product:
-    return product_repository.create(db, data.model_dump())
+def create_product(
+    db: Session,
+    data: ProductCreate,
+    image_url: str | None = None,
+    image_file_id: str | None = None,
+) -> Product:
+    product_data = data.model_dump()
+    product_data["image_url"] = image_url
+    product_data["image_file_id"] = image_file_id
+
+    return product_repository.create(db, product_data)
 
 
 def get_product(db: Session, product_id: UUID) -> Product:
