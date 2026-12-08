@@ -10,7 +10,9 @@ from workspace_backend.database.connection import get_db
 from workspace_backend.schemas.product import(
     ProductCreate,
     ProductUpdate,
-    ProductResponse
+    ProductResponse,
+    ProductName,
+    ProductQueryParams,
 )
 from workspace_backend.services import imagekit_service, product_service
 
@@ -22,7 +24,7 @@ router = APIRouter(prefix="/products",tags=["products"])
     status_code=status.HTTP_201_CREATED,
 )
 async def create_product(
-    name: Annotated[str, Form(min_length=2, max_length=100)],
+    name: ProductName,
     price: Annotated[Decimal, Form(gt=0)],
     quantity: Annotated[int, Form(ge=0)],
     db: Annotated[Session, Depends(get_db)],
@@ -57,17 +59,10 @@ async def create_product(
 
 @router.get("/", response_model=list[ProductResponse])
 def get_products(
-    min_price: float | None = None,
-    skip: int = 0,
-    limit: int = 10,
-    db: Session = Depends(get_db)
+    params: Annotated[ProductQueryParams, Depends()],
+    db: Annotated[Session, Depends(get_db)],
 ):
-    return product_service.get_products(
-        db, 
-        min_price=min_price,
-        skip=skip, 
-        limit=limit
-    )
+    return product_service.get_products(db, params)
 
 @router.get("/{product_id}", response_model=ProductResponse)
 def get_product(

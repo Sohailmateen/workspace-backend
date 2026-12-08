@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field, ConfigDict, StringConstraints
 from decimal import Decimal
 from uuid import UUID
-from typing import Annotated
+from typing import Annotated, Literal
 
 ProductName = Annotated[
     str,
@@ -30,3 +30,14 @@ class ProductResponse(BaseModel):
     image_url: str | None = None
     
     model_config = ConfigDict(from_attributes=True)
+    
+ProductSortField = Literal["price", "name", "quantity"]
+SortOrder = Literal["asc", "desc"]
+
+
+class ProductQueryParams(BaseModel):
+    min_price: float | None = Field(default=None, ge=0)
+    skip: int = Field(default=0, ge=0)
+    limit: int = Field(default=10, ge=1, le=100)
+    sort_by: ProductSortField = "name"
+    order: SortOrder = "desc"
