@@ -12,8 +12,21 @@ def create(db: Session, product_data: dict):
     
     return product
 
-def get_all(db: Session):
-    return db.scalars(select(Product)).all()
+# repositories/product_repository.py
+def get_all(
+    db: Session,
+    min_price: float | None = None,
+    skip: int = 0,
+    limit: int = 10,
+):
+    statement = select(Product).order_by(Product.id)
+
+    if min_price is not None:
+        statement = statement.where(Product.price >= min_price)
+
+    statement = statement.offset(skip).limit(limit)
+
+    return db.scalars(statement).all()
 
 def get_by_id(db: Session, product_id):
     return db.get(Product, product_id)

@@ -35,8 +35,13 @@ def get_product(db: Session, product_id: UUID) -> Product:
     return product
 
 
-def get_products(db: Session) -> list[Product]:
-    return product_repository.get_all(db)
+def get_products(
+    db: Session, 
+    min_price: float | None = None, 
+    skip: int = 0, 
+    limit: int = 10,
+) -> list[Product]:
+    return product_repository.get_all(db, min_price, skip, limit)
 
 
 def update_product(

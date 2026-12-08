@@ -56,8 +56,18 @@ async def create_product(
     )
 
 @router.get("/", response_model=list[ProductResponse])
-def get_products(db: Session = Depends(get_db)):
-    return product_service.get_products(db)
+def get_products(
+    min_price: float | None = None,
+    skip: int = 0,
+    limit: int = 10,
+    db: Session = Depends(get_db)
+):
+    return product_service.get_products(
+        db, 
+        min_price=min_price,
+        skip=skip, 
+        limit=limit
+    )
 
 @router.get("/{product_id}", response_model=ProductResponse)
 def get_product(
