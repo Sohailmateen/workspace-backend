@@ -188,3 +188,38 @@ def test_admin_can_access_admin_functionality(db_session):
     result = admin_checker(user)
 
     assert result == user
+    
+def test_products_require_authentication(client):
+    response = client.get("/api/v1/products")
+
+    assert response.status_code == 401
+
+
+def test_projects_require_authentication(client):
+    response = client.get("/api/v1/projects")
+
+    assert response.status_code == 401
+    
+def test_authenticated_user_can_access_products(client):
+    tokens = create_test_user(client)
+
+    response = client.get(
+        "/api/v1/products",
+        headers={
+            "Authorization": f"Bearer {tokens['access_token']}"
+        }
+    )
+
+    assert response.status_code == 200
+    
+def test_authenticated_user_can_access_projects(client):
+    tokens = create_test_user(client)
+
+    response = client.get(
+        "/api/v1/projects",
+        headers={
+            "Authorization": f"Bearer {tokens['access_token']}"
+        }
+    )
+
+    assert response.status_code == 200
