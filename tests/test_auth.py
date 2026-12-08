@@ -1,6 +1,10 @@
+import pytest
 from fastapi.testclient import TestClient
+from fastapi import HTTPException
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 from workspace_backend.models.user import User, UserRole
+from workspace_backend.api.permissions import require_role
 
 def test_login_success(client: TestClient):
     #Register a user first
@@ -149,3 +153,38 @@ def test_logout_revokes_refresh_token(client):
 
     assert refresh_response.status_code == 401
     
+
+def test_member_cannot_access_admin_functionality(db_session):
+    user = User(
+        email="member@example.com",
+        hashed_password="test-hash",
+        role=UserRole.MEMBER,
+        is_active=True,
+    )
+
+    db_session.add(user)
+    db_session.flush()
+
+    admin_checker = require_role(UserRole.ADMIN)
+
+    with pytest.raises(HTTPException) as exc:
+        admin_checker(user)
+
+    assert exc.value.status_code == 403
+    
+def test_admin_can_access_admin_functionality(db_session):
+    user = User(
+        email="admin@example.com",
+        hashed_password="test-hash",
+        role=UserRole.ADMIN,
+        is_active=True,
+    )
+
+    db_session.add(user)
+    db_session.flush()
+
+    admin_checker = require_role(UserRole.ADMIN)
+
+    result = admin_checker(user)
+
+    assert result == user
