@@ -1,4 +1,6 @@
 from fastapi.testclient import TestClient
+from sqlalchemy import select
+from workspace_backend.models.user import User, UserRole
 
 def test_login_success(client: TestClient):
     #Register a user first
@@ -78,3 +80,72 @@ def test_me_with_valid_token(client: TestClient):
     assert response.status_code == 200
     assert response.json()["email"] == "alice@example.com"
     assert "hashed_password" not in response.json()
+    
+def create_test_user(client):
+    client.post(
+        "/api/v1/users/register",
+        json={
+            "email": "security@example.com",
+            "password": "StrongPassword123!"
+        }
+    )
+
+    response = client.post(
+        "/api/v1/users/login",
+        data={
+            "username": "security@example.com",
+            "password": "StrongPassword123!"
+        }
+    )
+
+    assert response.status_code == 200
+    return response.json()
+
+
+def test_refresh_token_rotation(client):
+    tokens = create_test_user(client)
+
+    old_refresh_token = tokens["refresh_token"]
+
+    response = client.post(
+        "/api/v1/users/refresh",
+        json={"refresh_token": old_refresh_token}
+    )
+
+    assert response.status_code == 200
+
+    new_tokens = response.json()
+
+    assert new_tokens["access_token"]
+    assert new_tokens["refresh_token"]
+    assert new_tokens["refresh_token"] != old_refresh_token
+
+    # Old refresh token must no longer work
+    old_response = client.post(
+        "/api/v1/users/refresh",
+        json={"refresh_token": old_refresh_token}
+    )
+
+    assert old_response.status_code == 401
+    
+    
+def test_logout_revokes_refresh_token(client):
+    tokens = create_test_user(client)
+
+    refresh_token = tokens["refresh_token"]
+
+    response = client.post(
+        "/api/v1/users/logout",
+        json={"refresh_token": refresh_token}
+    )
+
+    assert response.status_code in (200, 204)
+
+    # Revoked token must not be reusable
+    refresh_response = client.post(
+        "/api/v1/users/refresh",
+        json={"refresh_token": refresh_token}
+    )
+
+    assert refresh_response.status_code == 401
+    
