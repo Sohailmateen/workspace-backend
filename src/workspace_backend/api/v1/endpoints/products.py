@@ -13,6 +13,7 @@ from workspace_backend.schemas.product import(
     ProductResponse,
     ProductName,
     ProductQueryParams,
+    ProductListResponse,
 )
 from workspace_backend.services import imagekit_service, product_service
 
@@ -57,7 +58,7 @@ async def create_product(
         image_file_id=image_file_id,
     )
 
-@router.get("/", response_model=list[ProductResponse])
+@router.get("/", response_model=ProductListResponse)
 def get_products(
     params: Annotated[ProductQueryParams, Depends()],
     db: Annotated[Session, Depends(get_db)],

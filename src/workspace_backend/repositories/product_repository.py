@@ -1,4 +1,4 @@
-from sqlalchemy import select, asc, desc
+from sqlalchemy import Select, select, asc, desc, func
 from sqlalchemy.orm import Session
 
 from workspace_backend.models.product import Product
@@ -19,11 +19,13 @@ SORT_COLUMNS = {
     "quantity": Product.quantity,
 }
 
-def get_all(db: Session, params: ProductQueryParams) -> list[Product]:
-    statement = select(Product)
-
+def _apply_filters(statement: Select, params: ProductQueryParams) -> Select:
     if params.min_price is not None:
         statement = statement.where(Product.price >= params.min_price)
+    return statement
+
+def get_all(db: Session, params: ProductQueryParams) -> list[Product]:
+    statement = _apply_filters(select(Product), params)
 
     column = SORT_COLUMNS[params.sort_by]
     sort_direction = desc(column) if params.order == "desc" else asc(column)
@@ -36,6 +38,15 @@ def get_all(db: Session, params: ProductQueryParams) -> list[Product]:
     )
 
     return list(db.scalars(statement).all())
+
+
+def count_all(db: Session, params: ProductQueryParams) -> int:
+    statement = _apply_filters(
+        select(func.count()).select_from(Product),
+        params,
+    )
+    return db.scalar(statement) or 0
+        
 
 def get_by_id(db: Session, product_id):
     return db.get(Product, product_id)

@@ -4,7 +4,12 @@ from uuid import UUID
 
 from workspace_backend.repositories import product_repository
 from workspace_backend.models.product import Product
-from workspace_backend.schemas.product import ProductCreate, ProductUpdate, ProductQueryParams
+from workspace_backend.schemas.product import (
+    ProductCreate, 
+    ProductUpdate, 
+    ProductQueryParams, 
+    ProductListResponse
+)
 from workspace_backend.core.exceptions import (
     ProductNotFoundError,
     InvalidProductUpdateError,
@@ -23,7 +28,7 @@ def create_product(
 
     return product_repository.create(db, product_data)
 
-
+# fetch single product
 def get_product(db: Session, product_id: UUID) -> Product:
     product = product_repository.get_by_id(db, product_id)
 
@@ -34,8 +39,18 @@ def get_product(db: Session, product_id: UUID) -> Product:
 
     return product
 
-def get_products(db: Session, params: ProductQueryParams) -> list[Product]:
-    return product_repository.get_all(db, params)
+# fetch all products
+def get_products(db: Session, params: ProductQueryParams) -> ProductListResponse:
+    products = product_repository.get_all(db, params)
+    total = product_repository.count_all(db, params)
+
+    return ProductListResponse(
+        items=products,
+        total=total,
+        skip=params.skip,
+        limit=params.limit,
+        has_more=(params.skip + len(products)) < total,
+    )
 
 def update_product(
     db: Session,

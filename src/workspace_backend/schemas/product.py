@@ -41,3 +41,11 @@ class ProductQueryParams(BaseModel):
     limit: int = Field(default=10, ge=1, le=100)
     sort_by: ProductSortField = "name"
     order: SortOrder = "desc"
+    
+    
+class ProductListResponse(BaseModel):
+    items: list[ProductResponse]
+    total: int
+    skip: int
+    limit: int
+    has_more: bool
