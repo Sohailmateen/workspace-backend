@@ -1,5 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
+from fastapi import Depends
+from redis_fastapi import rate_limit
 
 from sqlalchemy.orm import Session
 
@@ -50,7 +52,11 @@ def register_user(
             detail=str(exc)
         ) from exc
         
-@router.post("/login", response_model=Token)
+@router.post(
+    "/login",
+    response_model=Token,
+    dependencies=[Depends(rate_limit("5/minute"))],
+)
 def login(
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db),

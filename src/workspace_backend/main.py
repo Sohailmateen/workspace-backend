@@ -1,6 +1,7 @@
 import logging
 import time
 
+from redis_fastapi import FastAPIRedis
 from fastapi import Depends, FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -25,6 +26,8 @@ app = FastAPI(
     title="WorkSpace API",
     version="1.0.0",
 )
+
+FastAPIRedis(app).lifespan().rate_limiting()
 
 app.add_middleware(
     CORSMiddleware,
