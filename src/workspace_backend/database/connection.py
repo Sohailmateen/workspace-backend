@@ -1,12 +1,13 @@
+from collections.abc import Generator
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker, Session
-from collections.abc import Generator
 
 from workspace_backend.core.config import settings
 
 engine = create_engine(
     settings.DATABASE_URL,
-    echo=True
+    echo=settings.ENVIRONMENT == "development",
+    pool_pre_ping=True,
 )
 
 SessionLocal = sessionmaker(
@@ -20,6 +21,7 @@ class Base(DeclarativeBase):
 
 def get_db() -> Generator[Session, None, None]:
     db = SessionLocal()
+    
     try:
         yield db
     except Exception:

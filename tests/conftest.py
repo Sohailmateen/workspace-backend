@@ -1,5 +1,6 @@
 # tests/conftest.py
 import os
+from dotenv import load_dotenv
 from collections.abc import Generator
 
 import pytest
@@ -11,10 +12,16 @@ from sqlalchemy.orm import Session, sessionmaker
 from workspace_backend.database.connection import get_db, Base
 from workspace_backend.main import app
 
+load_dotenv()
+
 DEFAULT_TEST_DB_URL = (
     "postgresql+psycopg://postgres:postgres@localhost:5432/workspace_backend_test"
 )
-TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL", DEFAULT_TEST_DB_URL)
+TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
+if not TEST_DATABASE_URL:
+    raise RuntimeError(
+        "TEST_DATABASE_URL is not set. Add it to your .env file or environment."
+    )
 
 
 def _assert_safe_test_database(url: str) -> None:
