@@ -543,6 +543,22 @@ wheels = [
 ]
 
 [[package]]
+name = "fastapi-redis-sdk"
+version = "0.9.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "anyio" },
+    { name = "fastapi" },
+    { name = "pydantic" },
+    { name = "pydantic-settings" },
+    { name = "redis" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/2e/3f/4f25165f04806e9d32be84763eb1065e512242ff3c3f365a103028b936ac/fastapi_redis_sdk-0.9.1.tar.gz", hash = "sha256:20ffef1b2c42ac9c561188c399169aa3df782a371f1942680beffb6251c24896", size = 95738, upload-time = "2026-10-19T14:40:30.951Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d4/b7/06bf82060caba8590a59050fcdefa0e66e5d1bf0a4f175a6cfdc9fab8a73/fastapi_redis_sdk-0.9.1-py3-none-any.whl", hash = "sha256:e4d1162b8187b0d3dadcaec5e239c95df3f12b2ba109b15661e96e138ffae2bf", size = 102757, upload-time = "2026-10-19T14:40:29.432Z" },
+]
+
+[[package]]
 name = "fastar"
 version = "0.12.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1452,6 +1468,15 @@ wheels = [
 ]
 
 [[package]]
+name = "redis"
+version = "8.2.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/10/8a/408dd829367bb62972bd5d91bd8cc283c24c8344f80a880d4b3901ce43fd/redis-8.2.0.tar.gz", hash = "sha256:58b1493d83ba8f0e3ffe6bd781194ca5c01c91267ae03d29c1087b0b3c7d79c9", size = 5809579, upload-time = "2026-11-23T08:31:56.692Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ea/8f/98458650cca985032598a59caca0641e7889cf4d536dc12dc032bef7df47/redis-8.2.0-py3-none-any.whl", hash = "sha256:4ff649f10fae5e7e97798fb2a84e84a0a66e98310d75cad2b5a572ce0f9f15a7", size = 732892, upload-time = "2026-11-23T08:31:55.011Z" },
+]
+
+[[package]]
 name = "requests"
 version = "2.34.2"
 source = { registry = "https://pypi.org/simple" }
@@ -1967,6 +1992,7 @@ dependencies = [
     { name = "alembic" },
     { name = "email-validator" },
     { name = "fastapi", extra = ["standard"] },
+    { name = "fastapi-redis-sdk" },
     { name = "imagekitio" },
     { name = "psycopg", extra = ["binary"] },
     { name = "pwdlib", extra = ["argon2"] },
@@ -1989,6 +2015,7 @@ requires-dist = [
     { name = "alembic", specifier = ">=1.20.1" },
     { name = "email-validator", specifier = ">=2.4.0" },
     { name = "fastapi", extras = ["standard"], specifier = ">=0.165.0" },
+    { name = "fastapi-redis-sdk", specifier = ">=0.9.1" },
     { name = "imagekitio", specifier = ">=5.13.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.9" },
     { name = "pwdlib", extras = ["argon2"], specifier = ">=0.4.2" },
