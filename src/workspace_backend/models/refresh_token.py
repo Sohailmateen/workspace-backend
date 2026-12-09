@@ -43,3 +43,9 @@ class RefreshToken(Base):
         default=lambda: datetime.now(timezone.utc),
         nullable=False
     )
+    
+    family_id: Mapped[uuid.UUID] = mapped_column(
+        default=uuid.uuid4,
+        nullable=False,
+        index=True,
+    )
