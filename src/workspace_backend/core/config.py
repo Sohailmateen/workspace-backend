@@ -1,4 +1,3 @@
-
 from pathlib import Path
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -34,6 +33,20 @@ class Settings(BaseSettings):
             raise ValueError(
                 "SECRET_KEY must contain at least 32 characters"
             )
+        return value
+
+    @field_validator("ALGORITHM")
+    @classmethod
+    def validate_algorithm(cls, value: str) -> str:
+        if value != "HS256":
+            raise ValueError("Only HS256 is supported")
+        return value
+
+    @field_validator("ACCESS_TOKEN_EXPIRE_MINUTES", "REFRESH_TOKEN_EXPIRE_DAYS")
+    @classmethod
+    def validate_token_expiry(cls, value: int) -> int:
+        if value <= 0:
+            raise ValueError("Token expiry must be greater than zero")
         return value
 
     model_config = SettingsConfigDict(
