@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 import logging
-from sqlalchemy import select
+import uuid
+from sqlalchemy import select, update
 
 from sqlalchemy.orm import Session
 
@@ -55,6 +56,7 @@ def login_user(db: Session, email: str, password: str):
 
 def issue_token_pair(db: Session, user: User) -> dict:
     raw_refresh_token = create_refresh_token()
+    family_id = uuid.uuid4()
 
     expires_at = datetime.now(timezone.utc) + timedelta(
         days=settings.REFRESH_TOKEN_EXPIRE_DAYS
@@ -62,8 +64,9 @@ def issue_token_pair(db: Session, user: User) -> dict:
 
     refresh_record = RefreshToken(
         user_id=user.id,
+        family_id=family_id,
         token_hash=hash_refresh_token(raw_refresh_token),
-        expires_at=expires_at
+        expires_at=expires_at,
     )
 
     db.add(refresh_record)
@@ -73,7 +76,7 @@ def issue_token_pair(db: Session, user: User) -> dict:
         "access_token": create_access_token(str(user.id)),
         "refresh_token": raw_refresh_token,
         "token_type": "bearer",
-        "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60
+        "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
     }
 
 
@@ -89,42 +92,77 @@ def refresh_user_tokens(db: Session, raw_token: str) -> dict:
     now = datetime.now(timezone.utc)
 
     if stored_token is None:
-        logger.warning("auth.refresh.failed reason=unknown_token")
         raise ValueError("Invalid or expired refresh token")
 
+    # Detect reuse of an already-revoked token
     if stored_token.revoked_at is not None:
-        logger.warning(
-            "auth.refresh.rejected reason=revoked_token user_id=%s",
-            stored_token.user_id,
+        db.execute(
+            update(RefreshToken)
+            .where(
+                RefreshToken.family_id == stored_token.family_id,
+                RefreshToken.revoked_at.is_(None),
+            )
+            .values(revoked_at=now)
         )
+
+        db.commit()
+
+        logger.warning(
+            "auth.refresh.reuse_detected user_id=%s family_id=%s",
+            stored_token.user_id,
+            stored_token.family_id,
+        )
+
         raise ValueError("Invalid or expired refresh token")
 
     if stored_token.expires_at <= now:
-        logger.warning(
-            "auth.refresh.failed reason=expired_token user_id=%s",
-            stored_token.user_id,
-        )
         raise ValueError("Invalid or expired refresh token")
 
-    # Revoke the old token
+    # Revoke the current token
     stored_token.revoked_at = now
 
-    # Get the associated user
     user = db.get(User, stored_token.user_id)
 
     if user is None or not user.is_active:
+        db.execute(
+            update(RefreshToken)
+            .where(
+                RefreshToken.family_id == stored_token.family_id,
+                RefreshToken.revoked_at.is_(None),
+            )
+            .values(revoked_at=now)
+        )
         db.commit()
         raise ValueError("User account is unavailable")
 
-    token_pair = issue_token_pair(db, user)
+    # Issue a replacement in the SAME family
+    new_raw_token = create_refresh_token()
+
+    new_record = RefreshToken(
+        user_id=user.id,
+        family_id=stored_token.family_id,
+        token_hash=hash_refresh_token(new_raw_token),
+        expires_at=now + timedelta(
+            days=settings.REFRESH_TOKEN_EXPIRE_DAYS
+        ),
+    )
+
+    db.add(new_record)
+    db.commit()
 
     logger.info(
         "auth.refresh.succeeded user_id=%s",
-        stored_token.user_id,
+        user.id,
     )
 
-    return token_pair
+    return {
+        "access_token": create_access_token(str(user.id)),
+        "refresh_token": new_raw_token,
+        "token_type": "bearer",
+        "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+    }
     
+ 
 def logout_user(db: Session, raw_token: str) -> None:
     token_hash = hash_refresh_token(raw_token)
 
@@ -135,9 +173,21 @@ def logout_user(db: Session, raw_token: str) -> None:
     )
 
     if stored_token and stored_token.revoked_at is None:
-        stored_token.revoked_at = datetime.now(timezone.utc)
+        now = datetime.now(timezone.utc)
+
+        db.execute(
+            update(RefreshToken)
+            .where(
+                RefreshToken.family_id == stored_token.family_id,
+                RefreshToken.revoked_at.is_(None),
+            )
+            .values(revoked_at=now)
+        )
+
         db.commit()
+
         logger.info(
             "auth.logout.succeeded user_id=%s",
             stored_token.user_id,
         )
+        
