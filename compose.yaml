@@ -1,0 +1,13 @@
+
+services:
+  api:
+    build:
+      context: .
+    image: workspace-api:1.2
+    container_name: workspace-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    restart: unless-stopped
+    init: true
