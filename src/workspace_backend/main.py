@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import time
 from fastapi import Request
 
-from workspace_backend.api.v1.endpoints import users, products, projects
+from workspace_backend.api.v1.endpoints import users, products, projects, health
 from workspace_backend.api.dependencies import get_current_user
 
 from workspace_backend.core.exceptions import ProductNotFoundError, InvalidProductUpdateError
@@ -12,6 +12,9 @@ from workspace_backend.core.exception_handlers import (
     product_not_found_handler,
     invalid_product_update_handler
 )
+from workspace_backend.core.logging_config import setup_logging
+
+setup_logging()
 
 app = FastAPI(
     title="WorkSpace API",
@@ -70,4 +73,9 @@ app.include_router(
     prefix="/api/v1/projects",
     tags=["projects"],
     dependencies=[Depends(get_current_user)]
+)
+
+app.include_router(
+    health.router,
+    prefix="/api/v1/health"    
 )
