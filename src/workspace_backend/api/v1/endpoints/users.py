@@ -15,6 +15,7 @@ from workspace_backend.api.dependencies import get_current_user
 from workspace_backend.models.user import User
 from workspace_backend.api.permissions import require_role
 from workspace_backend.models.user import UserRole
+from workspace_backend.core.config import settings
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -55,7 +56,7 @@ def register_user(
 @router.post(
     "/login",
     response_model=Token,
-    dependencies=[Depends(rate_limit("5/minute"))],
+    dependencies=[Depends(rate_limit(settings.LOGIN_RATE_LIMIT))],
 )
 def login(
     form_data: OAuth2PasswordRequestForm = Depends(),

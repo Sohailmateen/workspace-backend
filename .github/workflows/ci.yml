@@ -51,6 +51,7 @@ jobs:
       IMAGEKIT_PRIVATE_KEY: ci-placeholder-not-a-real-key
       CORS_ORIGINS: '["http://localhost:3000"]'
       ALLOWED_HOSTS: '["localhost","127.0.0.1","testserver"]'
+      LOGIN_RATE_LIMIT: 100/minute
 
     steps:
       - name: Checkout repository

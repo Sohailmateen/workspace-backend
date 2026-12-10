@@ -13,6 +13,8 @@ class Settings(BaseSettings):
 
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
+    
+    LOGIN_RATE_LIMIT: str = "5/minute"
 
     IMAGEKIT_PRIVATE_KEY: str
 
