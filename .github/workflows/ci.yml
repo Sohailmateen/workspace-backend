@@ -45,6 +45,7 @@ jobs:
     env:
       ENVIRONMENT: test
       DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/workspace_backend_test
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/workspace_backend_test
       REDIS_URL: redis://localhost:6379/0
       SECRET_KEY: ci-only-secret-key-not-for-production-1234567890
       IMAGEKIT_PRIVATE_KEY: ci-placeholder-not-a-real-key
